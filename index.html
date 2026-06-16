@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Internet Wiring Planner</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        </div>
+        <div class="logo-text">
+            <h1>Smart Wiring Planner</h1>
+            <p>PRIM'S · KRUSKAL'S · DIJKSTRA'S</p>
+        </div>
+    </div>
+    <div class="header-right">
+        <span class="badge">DAA PROJECT</span>
+        <span class="badge" id="complexityBadge">O(V²)</span>
+    </div>
+</header>
+
+<div class="app">
+    <aside class="sidebar">
+
+        <!-- MODE -->
+        <div class="sidebar-section">
+            <h3>Interaction Mode</h3>
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="modeAdd" onclick="setMode('add')">ADD</button>
+                <button class="mode-btn" id="modeDel" onclick="setMode('delete')">DELETE</button>
+            </div>
+            <button class="btn btn-primary" id="generateBtn" onclick="generate()" disabled>⚡ Generate</button>
+            <button class="btn btn-danger" onclick="clearAll()">✕ Clear All</button>
+        </div>
+
+        <!-- ALGORITHM -->
+        <div class="sidebar-section">
+            <h3>Algorithm</h3>
+            <div class="algo-toggle">
+                <button class="algo-btn active-prim"   id="algoPrim"     onclick="setAlgo('prim')">Prim's</button>
+                <button class="algo-btn"               id="algoKruskal"  onclick="setAlgo('kruskal')">Kruskal's</button>
+                <button class="algo-btn"               id="algoDijkstra" onclick="setAlgo('dijkstra')">Dijkstra</button>
+            </div>
+        </div>
+
+        <!-- SOURCE / DESTINATION -->
+        <div class="sidebar-section">
+            <h3>Path Selection</h3>
+            <div class="sel-group">
+                <div class="sel-label">📍 Source (From)</div>
+                <select id="selSrc" onchange="onPathChange()"></select>
+            </div>
+            <div class="sel-group" style="margin-top:8px">
+                <div class="sel-label">🎯 Destination (To)</div>
+                <select id="selDest" onchange="onPathChange()">
+                    <option value="-1">All Buildings</option>
+                </select>
+            </div>
+            <!-- path result box -->
+            <div id="pathResultBox" style="display:none" class="path-result-box">
+                <div class="path-result-route" id="pathResultRoute"></div>
+                <div class="path-result-cost">
+                    <span>Path Cost:</span>
+                    <span id="pathResultCost" class="path-cost-val">—</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- TIME COMPLEXITY -->
+        <div class="sidebar-section">
+            <h3>Time Complexity</h3>
+            <div class="complexity-table">
+                <div class="cx-row" id="cxPrim">
+                    <div class="cx-algo prim-c">Prim's</div>
+                    <div class="cx-detail">
+                        <span class="cx-case">Best</span><span class="cx-val">O(E log V)</span>
+                        <span class="cx-case">Avg</span><span class="cx-val">O(V²)</span>
+                        <span class="cx-case">Worst</span><span class="cx-val">O(V²)</span>
+                    </div>
+                </div>
+                <div class="cx-row" id="cxKruskal">
+                    <div class="cx-algo kruskal-c">Kruskal's</div>
+                    <div class="cx-detail">
+                        <span class="cx-case">Best</span><span class="cx-val">O(E log E)</span>
+                        <span class="cx-case">Avg</span><span class="cx-val">O(E log E)</span>
+                        <span class="cx-case">Worst</span><span class="cx-val">O(E log E)</span>
+                    </div>
+                </div>
+                <div class="cx-row" id="cxDijkstra">
+                    <div class="cx-algo dijkstra-c">Dijkstra</div>
+                    <div class="cx-detail">
+                        <span class="cx-case">Best</span><span class="cx-val">O(V²)</span>
+                        <span class="cx-case">Avg</span><span class="cx-val">O(V²)</span>
+                        <span class="cx-case">Worst</span><span class="cx-val">O(V²)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="sidebar-section">
+            <h3>Graph Stats</h3>
+            <div class="stat-block">
+                <div class="label">Buildings / Nodes</div>
+                <div class="value" id="statNodes">0 <span>nodes</span></div>
+            </div>
+            <div class="stat-block" id="statPrimBlock" style="display:none">
+                <div class="label">Prim's — Total MST Cost</div>
+                <div class="value" style="color:var(--mst-prim)" id="statPrim">—</div>
+            </div>
+            <div class="stat-block" id="statKruskalBlock" style="display:none">
+                <div class="label">Kruskal's — Total MST Cost</div>
+                <div class="value" style="color:var(--mst-kruskal)" id="statKruskal">—</div>
+            </div>
+            <div class="stat-block" id="statDijkstraBlock" style="display:none">
+                <div class="label">Dijkstra — Path Cost</div>
+                <div class="value" style="color:var(--dijkstra-color)" id="statDijkstra">—</div>
+            </div>
+        </div>
+
+        <!-- EDGE LIST -->
+        <div class="sidebar-section" id="edgesSection" style="display:none">
+            <h3 id="edgeListTitle">MST Edges</h3>
+            <div class="edge-list" id="edgeList"></div>
+        </div>
+
+    </aside>
+
+    <!-- CANVAS -->
+    <div class="canvas-area" id="canvasArea">
+        <canvas id="canvas"></canvas>
+        <div class="canvas-overlay">
+            <div class="info-tag" id="modeTag">MODE: ADD NODE</div>
+            <div class="info-tag status" id="statusTag">Click canvas to place buildings</div>
+        </div>
+        <div class="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#00e5ff;box-shadow:0 0 6px #00e5ff"></div>Building</div>
+            <div class="legend-item"><div class="legend-line" style="background:#252c3a"></div>All Edges</div>
+            <div class="legend-item"><div class="legend-line" style="background:#39ff14;box-shadow:0 0 4px #39ff14"></div>Prim's MST</div>
+            <div class="legend-item"><div class="legend-line" style="background:#ff6b35;box-shadow:0 0 4px #ff6b35"></div>Kruskal's MST</div>
+            <div class="legend-item"><div class="legend-line" style="background:#c77dff;box-shadow:0 0 4px #c77dff"></div>Dijkstra Path</div>
+        </div>
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p>Computing...</p>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
